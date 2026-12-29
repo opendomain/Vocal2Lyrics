@@ -20,14 +20,14 @@
 <hr><h2 class="section-label">Project</h2><div class="buttons"><button id="saveProject">Save JSON</button><button id="openProject">Open JSON</button><input type="file" id="projectFile" accept=".json" hidden></div>
 </aside>
 <section class="panel editor">
-<div class="editor-head"><div><h2>Lyric editor</h2><p id="summary">No transcription yet</p></div><button id="addLine">+ Add line</button></div>
+<div class="editor-head"><div><h2>Lyric editor</h2><p id="summary">No transcription yet</p></div><div class="export"><button id="addLine">+ Add line</button><select id="exportFormat" aria-label="Export format"><option value="lrc" selected>LRC — synced lyrics</option><option value="elrc">LRC — with word timing</option><option value="srt">SRT — video subtitles</option><option value="vtt">VTT — web captions</option><option value="txt">TXT — words only</option><option value="json">JSON — editable project</option></select><button id="exportFile" class="primary" disabled>Export file</button></div></div>
 <div class="player">
 <div class="player-top"><button id="play" class="play" aria-label="Play or pause" disabled>▶</button><div class="track"><div id="trackName">No audio selected</div><div class="timeline"><span id="current">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="0.01" aria-label="Audio position" disabled><span id="duration">0:00</span></div></div><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
 <audio id="audio" preload="metadata"></audio>
 <div class="karaoke" id="karaoke">Your synchronized lyrics will appear here.</div>
 </div>
 <div class="tools"><label class="check"><input id="follow" type="checkbox" checked> Follow playback</label><div class="offset"><label for="offset">Shift all (s)</label><input id="offset" type="number" value="0.25" step="0.05"><button id="shift">Apply</button></div></div>
+<p id="editHint" class="hint edit-hint" hidden>Click any line to correct a word; its timing is kept. Times are minutes:seconds.hundredths.</p>
 <div id="lines" class="lines"><div class="empty"><div class="empty-icon">♪</div><h3>Start with a vocal track</h3><p>Transcribed lines and timestamps will appear here. You can also add lyrics manually or open a saved project.</p></div></div>
-<div class="export"><div><h3>Export lyrics</h3><p>Download text, subtitles or timestamped data.</p></div><div class="buttons" id="exports"><button data-format="txt">TXT</button><button data-format="lrc">LRC</button><button data-format="srt">SRT</button><button data-format="vtt">VTT</button><button data-format="json">JSON</button></div></div>
 </section></div></main><footer>Vocal2Lyrics · Powered by Whisper &amp; Transformers.js <span>Audio stays on this computer.</span></footer></div>
 </body></html>

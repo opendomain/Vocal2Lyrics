@@ -1,4 +1,5 @@
-import {normalize,exportText,shifted} from './formats.js';
+import {normalize,exportText,shifted,clock,parseClock} from './formats.js';
+import {retime,moveEdge} from './timing.js';
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 let file=null,url=null,project={title:'Untitled',language:'',model:'',duration:0,lines:[]},busy=false,active=-1;
@@ -41,6 +42,7 @@ function sync(){
 }
 const create=(tag,attrs={},value='')=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);n.textContent=value;return n};
 function render(){
+  $('exportFile').disabled=!project.lines.length;$('editHint').hidden=!project.lines.length;
   const list=$('lines');list.replaceChildren();active=-1;$('karaoke').dataset.key='';
   $('summary').textContent=project.lines.length?project.lines.length+' lines'+(project.language?' · '+project.language.toUpperCase():'')+(project.model?' · '+project.model:''):'No transcription yet';
   if(!project.lines.length){const empty=create('div',{class:'empty'});empty.append(create('div',{class:'empty-icon'},'♪'),create('h3',{},'No lyric lines'),create('p',{},'Transcribe a vocal track or add a line manually.'));list.append(empty)}
@@ -48,21 +50,22 @@ function render(){
     const row=create('div',{class:'line','data-index':i});
     const seek=create('button',{'aria-label':'Seek to line '+(i+1),title:'Seek to start'},'▶');seek.onclick=()=>{if(Number.isFinite(audio.duration)){audio.currentTime=Math.min(audio.duration,line.start);sync()}};
     row.append(seek);
+    let before=line.words; // Word timing before the current edit, so typing never erodes it.
     for(const field of ['start','end']){
-      const label=create('label');label.append(create('span',{class:'line-label'},field==='start'?'Start (s)':'End (s)'));
-      const input=create('input',{type:'number',min:'0',step:'0.001','aria-label':field+' line '+(i+1)});input.value=Number(line[field].toFixed(3));
-      input.onchange=()=>{const v=input.valueAsNumber;if(!Number.isFinite(v)||v<0||(field==='start'?v>=line.end:v<=line.start)){input.value=line[field];status('Each line needs a nonnegative start and an end after its start.');return}if(v!==line[field]){line[field]=v;line.words=[];$('karaoke').dataset.key='';sync()}};label.append(input);row.append(label);
+      const label=create('label');label.append(create('span',{class:'line-label'},field==='start'?'Start':'End'));
+      const input=create('input',{type:'text',autocomplete:'off',spellcheck:'false','aria-label':field+' time of line '+(i+1)+', minutes:seconds'});const show=()=>{input.value=clock(line[field],'lrc')};show();
+      input.onchange=()=>{const v=parseClock(input.value);if(!Number.isFinite(v)||(field==='start'?v>=line.end:v<=line.start)){show();status('Enter times as minutes:seconds, such as 01:23.45. Each line must end after it starts.',0);return}if(clock(v,'lrc')!==clock(line[field],'lrc')){Object.assign(line,moveEdge(line,field,v));before=line.words;$('karaoke').dataset.key='';sync()}show()};label.append(input);row.append(label);
     }
-    const edit=create('textarea',{'aria-label':'Lyrics line '+(i+1),rows:'1'});edit.value=line.text;edit.oninput=()=>{line.text=edit.value;line.words=[];$('karaoke').dataset.key='';sync()};row.append(edit);
+    const edit=create('textarea',{'aria-label':'Lyrics line '+(i+1),rows:'1'});edit.value=line.text;edit.onfocus=()=>{if(line.words.length)before=line.words};edit.oninput=()=>{line.text=edit.value;line.words=retime(before,edit.value,line.start,line.end);$('karaoke').dataset.key='';sync()};row.append(edit);
     const del=create('button',{class:'delete','aria-label':'Delete line '+(i+1)},'×');del.onclick=()=>{project.lines.splice(i,1);render()};row.append(del);list.append(row);
   });sync();
 }
 $('addLine').onclick=()=>{const start=Number.isFinite(audio.duration)?audio.currentTime:(project.lines.at(-1)?.end||0);project.lines.push({start,end:start+3,text:'',words:[]});render();$('lines').lastElementChild.querySelector('textarea').focus()};
 $('shift').onclick=()=>{try{project.lines=shifted(project.lines,$('offset').valueAsNumber);render();status('Shifted all lyric timestamps.',100)}catch(e){status(e.message)}};
 function download(format){
-  try{if(!project.lines.length)throw Error('Add or transcribe lyrics before exporting.');const data=exportText(project,format);const mime=format==='json'?'application/json':'text/plain;charset=utf-8';const temp=URL.createObjectURL(new Blob([data],{type:mime}));const a=create('a',{href:temp,download:(project.title||'lyrics').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'.'+format});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(temp),1000);}catch(e){status(e.message)}
+  try{if(!project.lines.length)throw Error('Add or transcribe lyrics before exporting.');const data=exportText(project,format);const mime={json:'application/json',vtt:'text/vtt;charset=utf-8',srt:'application/x-subrip;charset=utf-8'}[format]||'text/plain;charset=utf-8';const name=(project.title||'lyrics').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+(format==='elrc'?'-words.lrc':'.'+format);const temp=URL.createObjectURL(new Blob([data],{type:mime}));const a=create('a',{href:temp,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(temp),1000);status('Exported '+name,100);}catch(e){status(e.message)}
 }
-$('exports').addEventListener('click',e=>{if(e.target.dataset.format)download(e.target.dataset.format)});
+$('exportFile').onclick=()=>download($('exportFormat').value);
 $('saveProject').onclick=()=>download('json');
 $('openProject').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>25*1024*1024)throw Error('Project too large.');const p=normalize(JSON.parse(await f.text()));if(project.lines.length&&!confirm('Replace the current lyric project?'))return;project=p;render();status('Project loaded. Choose its original audio track for synchronized playback.',100)}catch(e){status(e.message)}};

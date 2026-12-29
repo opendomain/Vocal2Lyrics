@@ -22,8 +22,8 @@ For local testing, serve these files on localhost using any static HTTP server o
 4. Optionally click **Download / load model** before selecting a file. This initializes the inference engine, not just the model weights.
 5. Choose an isolated vocal track you have rights to process (MP3, WAV and other browser-decodable audio, maximum 200 MB and 30 minutes). The app decodes it, mixes to mono, and resamples to 16 kHz locally.
 6. Click **Transcribe vocals**. Cancel if needed; cancellation terminates the worker (an ongoing browser audio decode may finish in the background, but its result is discarded).
-7. Edit lines and timestamps and check the playback. Use the timeline, playback speed, add/delete buttons and global time shift. Word highlighting uses actual word timings when available; edits intentionally clear stale word timings. Inferred line boundaries and missing timestamps are flagged.
-8. Export TXT, LRC, SRT, VTT, or JSON. Save JSON before leaving; open it later and reselect the original audio for synchronized playback.
+7. Click any line to correct its words, or type a new start or end time as `mm:ss.xx`, and check the playback. Use the timeline, playback speed, add/delete buttons and global time shift. Corrections keep word timing: unchanged words keep their exact times, a replaced word takes the old word's slot, and words you split, join or add get estimated times. Inferred line boundaries and missing timestamps are flagged.
+8. Choose a format and click **Export file**: LRC (synced lyrics, `[mm:ss.xx]`), LRC with word timing (enhanced LRC, `<mm:ss.xx>` before each word), SRT, VTT, TXT (no timing) or JSON. Save JSON before leaving; open it later and reselect the original audio for synchronized playback.
 
 Singing is more difficult than speech, and the output may contain missing, incorrect or hallucinated lyrics. Always review. The app does not fetch song lyrics or music.
 
