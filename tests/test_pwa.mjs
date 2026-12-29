@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const base='https://example.github.io/vocal2lyrics/';
+const root=new URL('../',import.meta.url);
+const handlers={};
+let shell=[],claimed=false,skipped=false;
+const cache={addAll:async urls=>{shell=urls},match:async()=>null,put:async()=>{}};
+const self={location:{href:base+'sw.js'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{skipped=true},clients:{claim:async()=>{claimed=true}}};
+vm.runInNewContext(fs.readFileSync(new URL('sw.js',root),'utf8'),{self,URL,caches:{open:async()=>cache}});
+let work;
+handlers.install({waitUntil:p=>work=p});await work;
+assert.ok(skipped);
+assert.equal(shell.length,11);
+for(const url of shell){assert.ok(url.startsWith(base));const path=url.slice(base.length)||'index.html';assert.ok(fs.existsSync(new URL(path,root)),path);}
+handlers.activate({waitUntil:p=>work=p});await work;assert.ok(claimed);
+const manifest=JSON.parse(fs.readFileSync(new URL('manifest.webmanifest',root)));
+assert.equal(new URL(manifest.start_url,base).href,base);
+for(const icon of manifest.icons)assert.ok(fs.existsSync(new URL(icon.src,root)));
+const html=fs.readFileSync(new URL('index.html',root),'utf8');
+assert.doesNotMatch(html,/(?:src|href)="\//);
+const app=fs.readFileSync(new URL('app.js',root),'utf8');
+for(const id of [...app.matchAll(/\$\('([^']+)'\)/g)].map(x=>x[1]))assert.ok(html.includes('id="'+id+'"'),id);
+assert.doesNotMatch(app,/\/api\/(?:job|transcribe)/);
+console.log('PWA shell, manifest, UI references and GitHub Pages subpath checks passed.');

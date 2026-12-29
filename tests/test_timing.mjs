@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {makeLines} from '../timing.js';
+let r=makeLines({chunks:[{text:' Hello',timestamp:[0,.5]},{text:' world!',timestamp:[.6,1]},{text:' Next',timestamp:[3,4]}]},5,true);
+assert.equal(r.lines.length,2);
+assert.equal(r.lines[0].text,'Hello world!');
+assert.equal(r.lines[0].words.length,2);
+assert.equal(r.lines[1].start,3);
+r=makeLines({chunks:[{text:' Hello',timestamp:[0,null]},{text:' next',timestamp:[2,3]}]},5,true);
+assert.ok(r.warning);assert.equal(r.lines[0].words.length,0);
+r=makeLines({chunks:[{text:'Lyrics',timestamp:[1,null]}]},4,false);
+assert.equal(r.lines[0].end,4);assert.equal(r.lines[0].words.length,0);
+r=makeLines({text:'Unknown timing'},4,true);assert.ok(r.warning);assert.equal(r.lines[0].end,4);
+assert.deepEqual(makeLines({text:''},4,true).lines,[]);
+assert.throws(()=>makeLines({},0,true));
+r=makeLines({chunks:[{text:'你好',timestamp:[0,.5]},{text:'世界',timestamp:[.5,1]}]},2,true);
+assert.equal(r.lines[0].text,'你好世界');
+console.log('13 timestamp conversion checks passed.');

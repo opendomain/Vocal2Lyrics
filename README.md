@@ -1,0 +1,52 @@
+# Vocal2Lyrics Web v1.0
+
+A static, installable browser application that transcribes a user-selected vocal track into editable, synchronized lyrics. It uses Whisper through Transformers.js 3.8.1 with local inference. No Python, server-side processing, API key, build step or login is required.
+
+## Publish on GitHub Pages
+
+1. Create a GitHub repository, e.g. `vocal2lyrics`.
+2. Extract the ZIP. Upload every file and folder at the repository root, including the hidden `.nojekyll` file. The root must contain `index.html`.
+3. Go to **Settings → Pages → Build and deployment**. Select **Deploy from a branch**, choose `main` and **/(root)**, then Save.
+4. After deployment completes, open the site URL shown in GitHub Pages.
+5. In Chrome or Edge, use **Install app** when it appears, or the browser's own Install app option.
+
+There is no server application or build to deploy. The repository can be a project page under a subdirectory; all application asset URLs are relative. This ZIP does not publish a live website or include a GitHub account configuration.
+
+For local testing, serve these files on localhost using any static HTTP server or IDE preview. For example, if Node.js is installed, `npx http-server .` serves the directory (first run may download that test utility). A direct file:// launch is not supported for the worker and service worker.
+
+## Usage
+
+1. Choose Tiny (lower memory), Base (default), or Small (greater capacity, potentially slower). The selected multilingual Whisper model is downloaded from Hugging Face.
+2. Set the song language if known; otherwise Auto asks the model to detect the language. Auto mode does not claim to display the actual detected language.
+3. Choose Auto GPU/CPU or force CPU. WebGPU is attempted when available; failures retry using the CPU. Word-level inference can be slower or unsupported by some device/model combinations; if it fails, the worker retries using line timestamps.
+4. Optionally click **Download / load model** before selecting a file. This initializes the inference engine, not just the model weights.
+5. Choose an isolated vocal track you have rights to process (MP3, WAV and other browser-decodable audio, maximum 200 MB and 30 minutes). The app decodes it, mixes to mono, and resamples to 16 kHz locally.
+6. Click **Transcribe vocals**. Cancel if needed; cancellation terminates the worker (an ongoing browser audio decode may finish in the background, but its result is discarded).
+7. Edit lines and timestamps and check the playback. Use the timeline, playback speed, add/delete buttons and global time shift. Word highlighting uses actual word timings when available; edits intentionally clear stale word timings. Inferred line boundaries and missing timestamps are flagged.
+8. Export TXT, LRC, SRT, VTT, or JSON. Save JSON before leaving; open it later and reselect the original audio for synchronized playback.
+
+Singing is more difficult than speech, and the output may contain missing, incorrect or hallucinated lyrics. Always review. The app does not fetch song lyrics or music.
+
+## First use, offline and privacy
+
+- The app shell is precached via a service worker on HTTPS or localhost.
+- The pinned Transformers.js runtime and related jsDelivr files are cached by the service worker as used. Hugging Face model files are cached by Transformers.js using the browser Cache API.
+- Run a complete transcription online with each selected model/engine before trying offline; then reload and try again with the network disconnected. Cache eviction, browser privacy settings and storage quotas can prevent offline use. Large model downloads and different device modes may require additional files. The application does not claim a model is proven offline-ready merely because a download finished.
+- The browser needs internet for initial downloads; the ZIP does not contain model weights or the remote runtime.
+- The audio is decoded and processed in your browser. The app code makes no audio upload or transcription API request. It makes network requests to load the public AI runtime and model weights; files and timing projects stay local unless you export/share them.
+- Use a current desktop Chrome or Edge for best results. WebGPU availability depends on hardware, OS, browser settings, and driver support. CPU inference uses one WASM thread for compatibility with normal GitHub Pages hosting. Browser memory limits can prevent large-track or Small model processing; use smaller tracks/models.
+- Clearing site data removes offline files and models. A JSON project does not contain the original audio.
+
+## Source layout
+
+- `index.html`, `style.css`, `app.js`: player and lyric editor.
+- `worker.js`: isolated Whisper inference, fallback and model load progress.
+- `timing.js`, `formats.js`: timestamp processing and export formatting.
+- `sw.js`, `manifest.webmanifest`, `icons/`: PWA and offline caching.
+- `tests/`: automated local checks.
+
+Upstream: https://huggingface.co/docs/transformers.js/v3.8.1/en/installation and https://huggingface.co/docs/transformers.js/v3.8.1/en/api/pipelines .
+
+## Verification
+
+With Node.js available, run `npm test`. No dependencies need to be installed for these tests. Export, timing, mock inference orchestration (GPU/CPU and timing fallback), and PWA shell/manifest/subpath checks pass. Actual model download/inference, browser rendering, PWA installation and offline replay were not verified here because the execution environment lacks a working browser binary and access to the model CDN. The included browser application needs real-device testing after hosting.
