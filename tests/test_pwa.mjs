@@ -13,7 +13,7 @@ vm.runInNewContext(fs.readFileSync(new URL('sw.js',root),'utf8'),{self,URL,Reque
 let work;
 handlers.install({waitUntil:p=>work=p});await work;
 assert.ok(skipped);
-assert.equal(shell.length,11);
+assert.equal(shell.length,13);
 for(const url of shell){assert.ok(url.startsWith(base));const path=url.slice(base.length)||'index.html';assert.ok(fs.existsSync(new URL(path,root)),path);}
 handlers.activate({waitUntil:p=>work=p});await work;assert.ok(claimed);
 // Shell requests: newest deployed copy first, saved copy only as a fallback.

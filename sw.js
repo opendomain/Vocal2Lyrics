@@ -4,7 +4,7 @@
 const ROOT=new URL('./',self.location.href);
 const CACHE='vocal2lyrics-web-shell-v1-'+ROOT.pathname;
 const RUNTIME='vocal2lyrics-web-runtime-v1-'+ROOT.pathname;
-const SHELL=['./','./index.html','./style.css','./app.js','./formats.js','./worker.js','./timing.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
+const SHELL=['./','./index.html','./style.css','./app.js','./formats.js','./worker.js','./timing.js','./stems.js','./separator.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
 const SLOW_NETWORK_MS=4000;
 let slowUntil=0; // After one timeout, skip the wait for the rest of that page load.
 // GitHub Pages lets browsers reuse files for 10 minutes. Without this header the browser can

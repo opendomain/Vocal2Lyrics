@@ -1,6 +1,6 @@
 # Vocal2Lyrics Web v1.0
 
-A static, installable browser application that transcribes a user-selected vocal track into editable, synchronized lyrics. It uses Whisper through Transformers.js 3.8.1 with local inference. No Python, server-side processing, API key, build step or login is required.
+A static, installable browser application that separates songs into stems and transcribes vocals into editable, synchronized lyrics. It uses Open-Unmix for separation and Whisper through Transformers.js 3.8.1 for transcription, both with local inference. No Python, server-side processing, API key, build step or login is required.
 
 ## Publish on GitHub Pages
 
@@ -20,8 +20,9 @@ For local testing, serve these files on localhost using any static HTTP server o
 2. Set the song language if known; otherwise Auto asks the model to detect the language. Auto mode does not claim to display the actual detected language.
 3. Choose Auto GPU/CPU or force CPU. WebGPU is attempted when available; failures retry using the CPU. Word-level inference can be slower or unsupported by some device/model combinations; if it fails, the worker retries using line timestamps.
 4. Optionally click **Download / load model** before selecting a file. This initializes the inference engine, not just the model weights.
-5. Choose an isolated vocal track you have rights to process (MP3, WAV and other browser-decodable audio, maximum 200 MB and 30 minutes). The app decodes it, mixes to mono, and resamples to 16 kHz locally.
-6. Click **Transcribe vocals**. Cancel if needed; cancellation terminates the worker (an ongoing browser audio decode may finish in the background, but its result is discarded).
+5. Choose a song or an isolated vocal track you have rights to process (MP3, WAV and other browser-decodable audio, maximum 200 MB and 30 minutes). The app decodes it, mixes to mono, and resamples to 16 kHz locally.
+   For a full song, choose four stems (vocals, drums, bass, other) or two (vocals, instrumental) and click **Separate into stems**. Songs can be up to 15 minutes. Then listen to each stem, save it as a WAV file, save them all as one ZIP, or press **Transcribe** next to the stem you want to use, normally Vocals. When you transcribe Vocals, the app quietly mixes 35% of the original song back in, because Whisper mishears the faint artefacts of separation; the stem you play and save is not changed. Stems are lost when the page closes, so save the ones you need. The first use downloads 36 MB per network: 142 MB for four stems or 36 MB for two. Separation always runs on the CPU, so it works without a supported GPU.
+6. For a track that is already just vocals, click **Transcribe vocals**. Cancel if needed; cancellation terminates the worker (an ongoing browser audio decode may finish in the background, but its result is discarded).
 7. Click any line to correct its words, or type a new start or end time as `mm:ss.xx`, and check the playback. Use the timeline, playback speed, add/delete buttons and global time shift. Corrections keep word timing: unchanged words keep their exact times, a replaced word takes the old word's slot, and words you split, join or add get estimated times. Inferred line boundaries and missing timestamps are flagged.
 8. Choose a format and click **Export file**: LRC (synced lyrics, `[mm:ss.xx]`), LRC with word timing (enhanced LRC, `<mm:ss.xx>` before each word), SRT, VTT, TXT (no timing) or JSON. Save JSON before leaving; open it later and reselect the original audio for synchronized playback.
 
@@ -43,10 +44,16 @@ Singing is more difficult than speech, and the output may contain missing, incor
 - `index.html`, `style.css`, `app.js`: player and lyric editor.
 - `worker.js`: isolated Whisper inference, fallback and model load progress.
 - `timing.js`, `formats.js`: timestamp processing and export formatting.
+- `separator.js`, `stems.js`: separation worker with its model downloads, and the signal processing, WAV and ZIP code.
 - `sw.js`, `manifest.webmanifest`, `icons/`: PWA and offline caching.
 - `tests/`: automated local checks.
 
 Upstream: https://huggingface.co/docs/transformers.js/v3.8.1/en/installation and https://huggingface.co/docs/transformers.js/v3.8.1/en/api/pipelines .
+
+## Credits
+
+- Stem separation: [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch) UMX-HQ by Fabian-Robert Stöter, Stefan Uhlich, Antoine Liutkus and Yuki Mitsufuji ([JOSS 2019](https://doi.org/10.21105/joss.01667)), MIT licence, © 2019 Inria. Its authors trained it on MUSDB18-HQ, a dataset for educational use. ONNX files by [MixDirective](https://huggingface.co/MixDirective), pinned to a revision and checked by SHA-256. The Wiener filter follows Open-Unmix and [norbert](https://github.com/sigsep/norbert).
+- Transcription: OpenAI Whisper through [Transformers.js](https://github.com/huggingface/transformers.js). Both run on [ONNX Runtime Web](https://github.com/microsoft/onnxruntime).
 
 ## Verification
 
