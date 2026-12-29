@@ -16,7 +16,7 @@ For local testing, serve these files on localhost using any static HTTP server o
 
 ## Usage
 
-1. Choose Tiny (lower memory), Base (default), or Small (greater capacity, potentially slower). The selected multilingual Whisper model is downloaded from Hugging Face.
+1. Choose Tiny (lower memory), Base (default), or Small (greater capacity, potentially slower). The selected multilingual Whisper model is downloaded from Hugging Face. Approximate first downloads: Tiny 120 MB on GPU or 41 MB on CPU, Base 206 MB or 77 MB, Small 586 MB or 249 MB. The GPU uses larger, less compressed weights because the 8-bit CPU weights can produce gibberish on WebGPU.
 2. Set the song language if known; otherwise Auto asks the model to detect the language. Auto mode does not claim to display the actual detected language.
 3. Choose Auto GPU/CPU or force CPU. WebGPU is attempted when available; failures retry using the CPU. Word-level inference can be slower or unsupported by some device/model combinations; if it fails, the worker retries using line timestamps.
 4. Optionally click **Download / load model** before selecting a file. This initializes the inference engine, not just the model weights.

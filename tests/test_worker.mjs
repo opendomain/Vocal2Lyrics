@@ -18,7 +18,9 @@ const self={navigator:{gpu:{requestAdapter:async()=>({})}},postMessage:x=>messag
 const src=fs.readFileSync(new URL('../worker.js',import.meta.url),'utf8').replace("import {makeLines} from './timing.js';",'').replace('await import(LIB)','fakeAPI');
 vm.runInNewContext(src,{self,makeLines,fakeAPI,Number,Map,Error});
 await self.onmessage({data:{type:'transcribe',model:'base',device:'auto',language:'en',timing:'word',samples:new Float32Array(32000)}});
-assert.equal(calls[0].device,'webgpu');assert.equal(calls[1].device,'wasm');assert.equal(messages.at(-1).type,'done');assert.equal(messages.at(-1).lines[0].words.length,1);
+assert.equal(calls[0].device,'webgpu');assert.equal(calls[1].device,'wasm');
+assert.equal(calls[0].dtype.encoder_model,'fp32');assert.equal(calls[0].dtype.decoder_model_merged,'q4');assert.equal(calls[1].dtype,'q8');
+assert.equal(messages.at(-1).type,'done');assert.equal(messages.at(-1).lines[0].words.length,1);
 assert.equal(calls[2].language,'en');assert.equal(calls[2].return_timestamps,'word');
 mode='word-fails';messages=[];
 await self.onmessage({data:{type:'transcribe',model:'base',device:'wasm',language:'auto',timing:'word',samples:new Float32Array(32000)}});
@@ -26,4 +28,4 @@ assert.equal(messages.at(-1).type,'done');assert.equal(messages.at(-1).lines[0].
 messages=[];
 await self.onmessage({data:{type:'prepare',model:'tiny',device:'wasm'}});
 assert.equal(messages.at(-1).type,'prepared');
-console.log('10 worker orchestration checks passed (mock engine).');
+console.log('13 worker orchestration checks passed (mock engine).');

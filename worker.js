@@ -1,5 +1,8 @@
 import {makeLines} from './timing.js';
 const LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+// The 8-bit (q8) weights can produce gibberish on WebGPU without raising an error, so the CPU
+// fallback never runs. Use full-precision encoder and 4-bit decoder weights on the GPU instead.
+const DTYPE={wasm:'q8',webgpu:{encoder_model:'fp32',decoder_model_merged:'q4'}};
 let engine=null, engineKey='', api=null, busy=false;
 const send=(type,payload={})=>self.postMessage({type,...payload});
 const progress=(message,percent=null)=>send('progress',{message,percent});
@@ -18,7 +21,7 @@ async function load(model,device){
   progress('Loading '+model+' on '+(device==='webgpu'?'GPU':'CPU')+'…');
   const files=new Map();
   engine=await api.pipeline('automatic-speech-recognition','Xenova/whisper-'+model,{
-    device,dtype:'q8',
+    device,dtype:DTYPE[device],
     progress_callback:p=>{
       if(p.status==='progress'&&Number.isFinite(p.progress)){
         files.set(p.file,p.progress);
