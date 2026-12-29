@@ -2,6 +2,8 @@
 
 Part 1 is a single prompt that describes the whole app as it stands on 29 December 2026. Give it to an AI coding assistant to rebuild the app or as background before extending it. Part 2 lists the original requests from the build conversation, word for word.
 
+Keep this file current: whenever the app changes, update Part 1 to match, change its date, and add the new request to Part 2.
+
 The first version of the app existed before that conversation, so its original prompt isn't available. Part 1 describes that version from its code.
 
 ---
@@ -147,3 +149,11 @@ Copied exactly as typed. Notes in italics explain the short replies.
 10. > test four stems on the live site
 
 11. > export the full prompt as a MD file
+
+12. > commit and push PROMPT.md
+
+13. > export the full prompt as a MD file
+
+    *The file already existed and was current, so nothing changed.*
+
+14. > update the prompt for each change going forward
