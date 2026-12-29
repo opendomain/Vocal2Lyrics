@@ -57,4 +57,13 @@ Upstream: https://huggingface.co/docs/transformers.js/v3.8.1/en/installation and
 
 ## Verification
 
-With Node.js available, run `npm test`. No dependencies need to be installed for these tests. Export, timing, mock inference orchestration (GPU/CPU and timing fallback), and PWA shell/manifest/subpath checks pass. Actual model download/inference, browser rendering, PWA installation and offline replay were not verified here because the execution environment lacks a working browser binary and access to the model CDN. The included browser application needs real-device testing after hosting.
+With Node.js available, run `npm test`. No dependencies need to be installed. These tests cover export formats, typed times, timing corrections, transcription fallbacks with a mock engine, stem separation, WAV and ZIP output, and the service worker, manifest and subpath.
+
+Also tested in desktop Chrome on one Windows laptop with 8 GB of memory and an Intel GPU, using generated songs and speech:
+
+- Transcription with Tiny, Base and Small on the GPU, and with Tiny on the CPU. Small used all of the laptop's free memory.
+- Separation into two and four stems, including a four-minute song, with the stems saved individually and as a ZIP.
+- Lyric correction, exports, cancelling, and laptop and phone-sized layouts.
+- Automatic updates, opening the app while the site is unreachable, and separating a song offline with saved models.
+
+Not tested yet: real singing, MP3 and other compressed files, transcribing offline, installing the app, Base and Small on the CPU, other GPUs, Edge, physical phones, and exported files in other music or karaoke players.
