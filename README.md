@@ -30,6 +30,7 @@ Singing is more difficult than speech, and the output may contain missing, incor
 ## First use, offline and privacy
 
 - The app shell is precached via a service worker on HTTPS or localhost.
+- Updates appear automatically: each page load checks the site for newer app files and uses the cached copy only when offline, on a server error, or if the network takes over 4 seconds. Pushing to the published branch is enough; no cache version needs changing. If you add a new app file, list it in `SHELL` in `sw.js` so it also works offline.
 - The pinned Transformers.js runtime and related jsDelivr files are cached by the service worker as used. Hugging Face model files are cached by Transformers.js using the browser Cache API.
 - Run a complete transcription online with each selected model/engine before trying offline; then reload and try again with the network disconnected. Cache eviction, browser privacy settings and storage quotas can prevent offline use. Large model downloads and different device modes may require additional files. The application does not claim a model is proven offline-ready merely because a download finished.
 - The browser needs internet for initial downloads; the ZIP does not contain model weights or the remote runtime.
